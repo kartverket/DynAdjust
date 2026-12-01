@@ -1,4 +1,4 @@
-!#=DNA 3.01 STN    19.11.2026    ETRS89-NOR    01.01.1989        10
+!#=DNA 3.01 STN    20.11.2026    ETRS89-NOR    01.01.1989        10
 * Created by:   dnaAdjust.dll, Geodetic network adjustment library. 
 * Version:      1.4.0, Debug (64-bit) with OpenBLAS (with OpenMP). 
 * Build:        Nov 18 2026, 12:40:22 - MSVC++ 17.14, VS2022

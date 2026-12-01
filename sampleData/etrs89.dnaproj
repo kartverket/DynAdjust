@@ -25,7 +25,7 @@ split-gnss-cluster-msrs            no
 import-block-stn-msr               no                                           
 seg-file                                                                        
 prefer-single-x-as-g               no                                           
-include-msr-types                                                               
+include-msr-types                                                               	
 exclude-msr-types                                                               
 stn-renaming-file                                                               
 discontinuity-file                                                              
