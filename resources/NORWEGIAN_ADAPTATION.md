@@ -43,8 +43,7 @@ Geokassa...
 
 ```
 cd sampleData
-import -n etrs89 etrs89.stn etrs89.msr -r ETRS89-NOR
-geoid etrs89 -g HREF2025A_NN2000_EUREF89.gsb
+import -n etrs89 etrs89.stn etrs89.msr -r ETRS89-NOR -g HREF2025A_NN2000_EUREF89.gsb --single-xml-file --export-xml-files
 adjust etrs89 --output-adj-msr --constraints 211300470,CCC
 ```
 
@@ -56,7 +55,7 @@ geoid etrs89 -g HREF2025A_NN2000_EUREF89.gsb
 adjust etrs89 --output-adj-msr
 ```
 
-When station, measurement and geoid are import, it is possible to run the same network adjustment. By editing *etrs89.dnaproj*, you can also editing and change the adjustment parameters.
+When station, measurement and geoid are imported, it is possible to run the same network adjustment. By editing *etrs89.dnaproj*, you can also editing and change the adjustment parameters.
 
 ```
 dynadjust -p etrs89.dnaproj --import --geoid --adjust
