@@ -4,14 +4,18 @@
 * Build:        Jun 14 2018, 11:20:33 (MSVC++ 14.14, VS2017)
 * File type:    Station file
 * Project name: GNSS_Sample_
-* Source files: gnss-networkstn.xml 
-211300470           CCC LLH       63.35000000          10.2100000          400.0000    BENALLA PM   47
-211300940           FFF LLH       63.38000000          10.2000000          600.0000    BENALLA PM   94
-211301000           FFF LLH       63.39000000          10.1500000          500.0000    BENALLA PM  100
-211301080           FFF LLH       63.36000000          10.1600000          300.0000    BENALLA PM  108
-HP1                 CCF LLH       63.35500000          10.2050000          421.0000    BENALLA PM  108
-HP2                 CCF LLH       63.36000000          10.1950000          426.0000    BENALLA PM  108
-HP3                 CCF LLH       63.36500000          10.1800000          440.0000    BENALLA PM  108
-HP4                 CCF LLH       63.37000000          10.1750000          466.0000    BENALLA PM  108
-HP5                 CCF LLH       63.37500000          10.1600000          470.0000    BENALLA PM  108
-HP6                 CCF LLH       63.38500000          10.1550000          496.0000    BENALLA PM  108
+211300470           CCC LLH       63.35000000          10.2100000           70.0000    BENALLA PM   47
+211300940           FFF LLH       63.38000000          10.2000000          380.0000    BENALLA PM   94
+211301000           FFF LLH       63.39000000          10.1500000           90.0000    BENALLA PM  100
+211301080           FFF LLH       63.36000000          10.1600000           50.0000    BENALLA PM  108
+211301999           FFF LLH       63.40400000          10.2050000          510.0000    BENALLA PM  199
+HP1                 CCF LLH       63.35500000          10.2050000           90.0000    BENALLA PM  108
+HP2                 CCF LLH       63.36000000          10.1950000           50.0000    BENALLA PM  123
+HP3                 CCF LLH       63.36500000          10.1800000          100.0000    BENALLA PM  177
+HP4                 CCF LLH       63.37000000          10.1750000           90.0000    BENALLA PM  199
+HP5                 CCF LLH       63.37500000          10.1600000           70.0000    BENALLA PM   10
+HP6                 CCF LLH       63.38500000          10.1550000          100.0000    BENALLA PM   77
+HP7                 CCF LLH       63.36640000          10.1690000          150.0000    BENALLA PM   76
+HP8                 CCF LLH       63.37780000          10.1748000          200.0000    BENALLA PM   75
+HP9                 CCF LLH       63.39060000          10.1809000          250.0000    BENALLA PM   74
+HP10                CCF LLH       63.40200000          10.1930000          350.0000    BENALLA PM   73
