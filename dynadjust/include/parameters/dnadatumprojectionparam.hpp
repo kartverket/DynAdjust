@@ -52,7 +52,7 @@ const double International24_inv_f = 297.0;		// Inverse flattening (1/f)
 
 // UTM parameters
 const double FALSE_E = 500000.0;				// False Easting
-const double FALSE_N = 10000000.0;				// False Northing
+const double FALSE_N = 0;       				// False Northing
 const double K0 = 0.9996;						// Central scale factor
 const double ZW = 6.0;							// Zone width
 const double LCMZ1 = -177.0;					// Longitude of central meridian of zone 1

@@ -113,7 +113,7 @@ output-msr-blocks                  no
 sort-stn-orig-order                no                                           
 stn-coord-types                    PLHhXYZ                                      
 angular-stn-type                   0                                            
-stn-corrections                    yes                                          
+stn-corrections                    no                                           
 precision-stn-linear               4                                            
 precision-stn-angular              5                                            
 precision-msr-linear               4                                            
