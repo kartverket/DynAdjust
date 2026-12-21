@@ -1,0 +1,189 @@
+# Build binaries and run tests
+#
+# For updated Intel OneAPI URLs, see:
+# https://github.com/oneapi-src/oneapi-ci/blob/master/.github/workflows/build_all.yml
+
+name: Build Windows OpenBLAS
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'kv-test'
+
+env:
+  LINUX_BASEKIT_URL: https://registrationcenter-download.intel.com/akdlm/IRC_NAS/3b7a16b3-a7b0-460f-be16-de0d64fa6b1e/intel-oneapi-base-toolkit-2025.2.1.44_offline.sh
+  WINDOWS_TOOLKIT_URL: https://registrationcenter-download.intel.com/akdlm/IRC_NAS/bae85ab1-cfcd-4251-8d42-a0c27949ea33/intel-oneapi-toolkit-2026.0.0.193_offline.exe
+  WINDOWS_MKL_COMPONENTS: intel.oneapi.win.cpp-dpcpp-common:intel.oneapi.win.mkl.devel:intel.oneapi.win.tbb.devel:intel.oneapi.win.dpl
+  WINDOWS_ONEAPI_CACHE_NUMBER: 1
+  ONEAPI_VS_VER: vs2026
+
+
+jobs:
+
+#=======================================================
+# BUILD JOBS
+#=======================================================
+
+  build_windows_dyn_openblas:
+    name: Windows build (openblas)
+    runs-on: windows-2025-vs2026
+    env:
+      BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+      VCPKG_PACKAGES: boost-geometry boost-process boost-iostreams boost-spirit boost-program-options boost-interprocess xerces-c openblas lapack-reference
+      VCPKG_INSTALLATION_ROOT: "C:/vcpkg"
+      VCPKG_BINARY_SOURCES: "clear"
+
+    steps:
+
+    - name: Generate cache triggers
+      shell: bash
+      run: |
+        echo VCPKG_HASH=$(echo "${VCPKG_PACKAGES}" | sed "s/ /_/g" | md5sum | cut -f 1 -d" ") >> $GITHUB_ENV
+    - name: Cache vcpkg
+      id: cache-vcpkg
+      uses: actions/cache@v5
+      with:
+        path: ${{ env.VCPKG_INSTALLATION_ROOT }}/installed
+        key: vcpkg-${{ runner.os }}-openblas-${{ env.VCPKG_HASH }}
+        restore-keys: |
+          vcpkg-${{ runner.os }}-openblas-
+          vcpkg-${{ runner.os }}-
+    - name: Install vcpkg prerequisites
+      if: steps.cache-vcpkg.outputs.cache-hit != 'true'
+      shell: powershell
+      run: |
+        vcpkg.exe --triplet=x64-windows install ${{ env.VCPKG_PACKAGES }}
+        Remove-Item -Recurse -Force ${{ env.VCPKG_INSTALLATION_ROOT }}/.git -ErrorAction SilentlyContinue
+        Remove-Item -Recurse -Force ${{ env.VCPKG_INSTALLATION_ROOT }}/buildtrees -ErrorAction SilentlyContinue
+        Remove-Item -Recurse -Force ${{ env.VCPKG_INSTALLATION_ROOT }}/downloads -ErrorAction SilentlyContinue
+        Remove-Item -Recurse -Force ${{ env.VCPKG_INSTALLATION_ROOT }}/.github -ErrorAction SilentlyContinue
+        Remove-Item -Recurse -Force ${{ env.VCPKG_INSTALLATION_ROOT }}/docs -ErrorAction SilentlyContinue
+    - name: List installed packages
+      shell: powershell
+      run: vcpkg.exe list
+
+    - name: Check branch name
+      shell: bash
+      run: echo ${{ env.BRANCH_NAME }}
+
+    - uses: actions/checkout@v6
+      with:
+        ref: ${{ env.BRANCH_NAME }}
+        path: "./src"
+
+    - name: Download and install xsd
+      working-directory: "./src"
+      shell: bash
+      run: |
+        curl.exe -L -O https://www.codesynthesis.com/download/xsd/4.2/libxsd-4.2.0.tar.gz
+        tar zxvf libxsd-4.2.0.tar.gz
+    - name: Add MSBuild to PATH
+      uses: microsoft/setup-msbuild@v3
+      with:
+        vs-version: '[18.0,19.0)'
+
+    - name: Build with CMake
+      working-directory: "./src"
+      shell: cmd
+      run: |
+        vcpkg.exe integrate install
+        set XSDROOT=%cd%\libxsd-4.2.0
+        cmake -DUSE_MKL=OFF ^
+              -DVCPKG_MANIFEST_MODE=OFF ^
+              -DBUILD_TESTING=OFF ^
+              -DUSE_UNITY_BUILD=ON ^
+              -DCMAKE_TOOLCHAIN_FILE"=${{ env.VCPKG_INSTALLATION_ROOT }}/scripts/buildsystems/vcpkg.cmake" ^
+              -G "Visual Studio 18 2026" -A x64 dynadjust
+        cmake --build %cd% --config Release --parallel 2
+    - name: Collate artifacts
+      shell: bash
+      run: |
+        # collating artifacts
+        mkdir -p release
+        mkdir -p release/DynAdjust-Windows
+        echo "Copying files into release folder"
+        cp -f ./src/bin/*.dll ./release/DynAdjust-Windows/ 2>/dev/null || true
+        cp -f ./src/bin/*.exe ./release/DynAdjust-Windows/ 2>/dev/null || true
+        ls -la ./release/DynAdjust-Windows/
+    - uses: actions/upload-artifact@v7
+      with:
+        name: dynadjust-windows-openblas
+        path: ./release/
+
+#=======================================================
+# BINARY TEST JOBS (depend on corresponding build jobs)
+#=======================================================
+
+  test_windows_openblas_binaries:
+    name: Test Windows OpenBLAS binaries
+    runs-on: windows-2025-vs2026
+    needs: [build_windows_dyn_openblas]
+    env:
+      BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+      VCPKG_PACKAGES: boost-geometry boost-process boost-iostreams boost-spirit boost-program-options boost-interprocess xerces-c openblas lapack-reference
+      VCPKG_INSTALLATION_ROOT: "C:/vcpkg"
+      VCPKG_BINARY_SOURCES: "clear"
+
+    steps:
+      - name: Show CPU information
+        shell: powershell
+        run: |
+          Write-Host "CPU Information:"
+          Get-WmiObject -Class Win32_Processor | Select-Object Name, NumberOfCores, NumberOfLogicalProcessors | Format-List
+      - name: Generate cache triggers
+        shell: bash
+        run: |
+          echo VCPKG_HASH=$(echo "${VCPKG_PACKAGES}" | sed "s/ /_/g" | md5sum | cut -f 1 -d" ") >> $GITHUB_ENV
+      - name: Cache vcpkg
+        id: cache-vcpkg
+        uses: actions/cache@v5
+        with:
+          path: ${{ env.VCPKG_INSTALLATION_ROOT }}/installed
+          key: vcpkg-${{ runner.os }}-openblas-${{ env.VCPKG_HASH }}
+          restore-keys: |
+            vcpkg-${{ runner.os }}-openblas-
+            vcpkg-${{ runner.os }}-
+      - name: Install vcpkg prerequisites
+        if: steps.cache-vcpkg.outputs.cache-hit != 'true'
+        shell: powershell
+        run: |
+          vcpkg.exe --triplet=x64-windows install ${{ env.VCPKG_PACKAGES }}
+          Remove-Item -Recurse -Force ${{ env.VCPKG_INSTALLATION_ROOT }}/.git -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force ${{ env.VCPKG_INSTALLATION_ROOT }}/buildtrees -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force ${{ env.VCPKG_INSTALLATION_ROOT }}/downloads -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force ${{ env.VCPKG_INSTALLATION_ROOT }}/.github -ErrorAction SilentlyContinue
+          Remove-Item -Recurse -Force ${{ env.VCPKG_INSTALLATION_ROOT }}/docs -ErrorAction SilentlyContinue
+      - name: Check branch name
+        shell: bash
+        run: echo ${{ env.BRANCH_NAME }}
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.BRANCH_NAME }}
+
+      - name: Download binaries artifact
+        uses: actions/download-artifact@v7
+        with:
+          name: dynadjust-windows-openblas
+          path: ./artifacts
+
+      - name: Extract and prepare binaries
+        shell: bash
+        run: |
+          # Create bin directory
+          mkdir -p ./bin/
+          # Extract the binaries from the downloaded artifact
+          if [ -d "./artifacts/DynAdjust-Windows" ]; then
+            echo "Found DynAdjust-Windows directory"
+            mv ./artifacts/DynAdjust-Windows/* ./bin/
+          else
+            echo "DynAdjust-Windows directory not found, searching for executables"
+            find ./artifacts -type f \( -name "*.exe" -o -name "*.dll" \) -exec mv {} ./bin/ \;
+          fi
+          echo "Contents of ./bin directory:"
+          ls -la ./bin/
+          # Check what executables we have
+          echo "Executables found:"
+          ls -la ./bin/*.exe 2>/dev/null || echo "No .exe files found"
+    
